@@ -17,10 +17,12 @@ services:
   web:
     build: .
     ports:
-      - "${PORT:-8000}:8000"
+      # Only this computer can open it. To share it, set LOGIN_REQUIRED=true and BIND=0.0.0.0
+      - "${BIND:-127.0.0.1}:${PORT:-8000}:8000"
     environment:
       DATABASE_URL: postgresql://certifypro:${POSTGRES_PASSWORD:-only-reachable-inside-docker}@db:5432/certifypro
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8000}
+      LOGIN_REQUIRED: ${LOGIN_REQUIRED:-false}
       ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
       DEMO_ENABLED: ${DEMO_ENABLED:-false}
       SMTP_HOST: ${SMTP_HOST:-}

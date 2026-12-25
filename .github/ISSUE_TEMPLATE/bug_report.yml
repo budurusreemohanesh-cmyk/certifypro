@@ -1,0 +1,34 @@
+name: Something doesn't work
+description: Report a problem so we can fix it
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please use made-up people. Don't attach real spreadsheets, photos or cards.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. Open a batch
+        2. Choose Download, A4 print sheets
+        3. The page shows ...
+    validations: { required: true }
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you run CertifyPro?
+      options: [Docker, Python on Windows, Python on macOS, Python on Linux, Hosted by someone else]
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Android
+  - type: textarea
+    id: logs
+    attributes:
+      label: Messages from the server
+      description: Remove names, emails and addresses first.
+      render: text

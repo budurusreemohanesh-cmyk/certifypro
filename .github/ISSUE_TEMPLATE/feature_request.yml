@@ -1,0 +1,19 @@
+name: Suggest an idea
+description: Something that would make CertifyPro better for your events
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation at your event, not only the solution.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you manage today?

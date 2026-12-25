@@ -6,7 +6,6 @@
 storage/
 scratch/
 output/
-data/
 *.xlsx
 *.csv
 !frontend/public/samples/*
@@ -20,5 +19,6 @@ fitz_output.*
 frontend/dist
 .pytest_cache
 .coverage
-tests/
-web/
+.github
+docs
+tests
