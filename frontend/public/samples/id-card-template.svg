@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 860" width="540" height="860">
+  <rect width="540" height="860" fill="#ffffff"/>
+  <rect width="540" height="230" fill="#16325c"/>
+  <rect y="230" width="540" height="8" fill="#e0a526"/>
+  <rect x="225" y="34" width="90" height="18" rx="9" fill="#ffffff"/>
+  <text data-max-width="444" x="48" y="140" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#ffffff">{{EVENT_NAME}}</text>
+  <text data-max-width="444" x="48" y="182" font-family="Arial, sans-serif" font-size="20" fill="#c9d6ea">{{COLLEGE}}</text>
+  <text x="48" y="350" font-family="Arial, sans-serif" font-size="18" fill="#5b6675">Name</text>
+  <text data-max-width="444" x="48" y="396" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#111827">{{NAME}}</text>
+  <line x1="48" y1="432" x2="492" y2="432" stroke="#d9dee6" stroke-width="2"/>
+  <text x="48" y="482" font-family="Arial, sans-serif" font-size="18" fill="#5b6675">Team</text>
+  <text data-max-width="444" x="48" y="520" font-family="Arial, sans-serif" font-size="28" fill="#111827">{{TEAM_NAME}}</text>
+  <line x1="48" y1="552" x2="492" y2="552" stroke="#d9dee6" stroke-width="2"/>
+  <text x="48" y="602" font-family="Arial, sans-serif" font-size="18" fill="#5b6675">Registration ID</text>
+  <text data-max-width="444" x="48" y="640" font-family="Arial, sans-serif" font-size="28" fill="#111827">{{REGISTRATION_ID}}</text>
+  <rect y="760" width="540" height="100" fill="#16325c"/>
+  <text data-max-width="444" x="270" y="822" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#ffffff">{{ROLE}}</text>
+</svg>

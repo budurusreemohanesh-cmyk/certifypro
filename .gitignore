@@ -1,0 +1,34 @@
+# Private: participant data, databases, settings. Never commit these.
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+/storage/
+*.xlsx
+*.csv
+!/frontend/public/samples/*
+
+# Artwork of a real event, used by its own batches on this computer only
+/id cards/
+
+# Generated files
+/output/
+/scratch/
+/fitz_output.*
+*.zip
+frontend/dist/
+
+# Python and tooling
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+.idea/
+.vscode/
+.DS_Store

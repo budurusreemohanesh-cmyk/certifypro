@@ -1,0 +1,8 @@
+<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg">
+  <rect width="100%" height="100%" fill="#F8F9FA" stroke="#2B2D42" stroke-width="10"/>
+  <text x="400" y="150" font-family="Arial" font-size="36" font-weight="bold" text-anchor="middle" fill="#2B2D42">CERTIFICATE OF COMPLETION</text>
+  <text x="400" y="250" font-family="Arial" font-size="20" text-anchor="middle" fill="#8D99AE">This is presented to</text>
+  <text x="400" y="320" font-family="Arial" font-size="32" font-weight="bold" text-anchor="middle" fill="#D90429">{{NAME}}</text>
+  <text x="400" y="400" font-family="Arial" font-size="20" text-anchor="middle" fill="#8D99AE">for participating in {{EVENT}}</text>
+  <text x="400" y="480" font-family="Arial" font-size="16" text-anchor="middle" fill="#2B2D42">Date: {{DATE}} | ID: {{CERTIFICATE_ID}}</text>
+</svg>

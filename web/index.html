@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>CertifyPro - Certificate Generator</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#54647a",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-primary-fixed": "#00174b",
+                        "on-surface": "#191c1e",
+                        "surface-dim": "#d8dadc",
+                        "primary-fixed": "#dbe1ff",
+                        "on-error": "#ffffff",
+                        "surface-container-high": "#e6e8ea",
+                        "tertiary-fixed-dim": "#bec6e0",
+                        "secondary-container": "#d0e1fb",
+                        "surface-container": "#eceef0",
+                        "secondary": "#505f76",
+                        "secondary-fixed": "#d3e4fe",
+                        "tertiary": "#4d556b",
+                        "on-tertiary-container": "#eef0ff",
+                        "tertiary-container": "#656d84",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f7f9fb",
+                        "on-tertiary-fixed-variant": "#3f465c",
+                        "primary": "#004ac6",
+                        "surface-container-low": "#f2f4f6",
+                        "surface": "#f7f9fb",
+                        "on-background": "#191c1e",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "inverse-surface": "#2d3133",
+                        "tertiary-fixed": "#dae2fd",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-variant": "#e0e3e5",
+                        "outline": "#737686",
+                        "on-secondary-fixed": "#0b1c30",
+                        "background": "#f7f9fb",
+                        "primary-container": "#2563eb",
+                        "inverse-primary": "#b4c5ff",
+                        "surface-container-highest": "#e0e3e5",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-tint": "#0053db",
+                        "outline-variant": "#c3c6d7",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#131b2e",
+                        "inverse-on-surface": "#eff1f3",
+                        "error-container": "#ffdad6",
+                        "on-surface-variant": "#434655",
+                        "on-primary-container": "#eeefff",
+                        "on-error-container": "#93000a",
+                        "on-primary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "24px",
+                        "container-max": "1280px",
+                        "base": "4px",
+                        "margin-desktop": "32px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Inter", "sans-serif"],
+                        "body-sm": ["Inter", "sans-serif"],
+                        "headline-lg-mobile": ["Inter", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "label-md": ["Inter", "sans-serif"],
+                        "headline-md": ["Inter", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "label-sm": ["Inter", "sans-serif"],
+                        "headline-lg": ["Inter", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+    <style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .shadow-ambient-low {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-hover-effect {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        
+        .btn-hover-effect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen pt-16">
+
+<!-- TopNavBar -->
+<nav class="bg-surface-container-lowest border-b border-outline-variant shadow-sm fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 max-w-container-max mx-auto left-0 right-0">
+    <div class="flex items-center gap-8">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+            <div class="h-8 w-8 bg-primary rounded-lg flex items-center justify-center text-on-primary font-bold text-lg">C</div>
+            <span class="font-headline-md text-headline-md font-bold text-primary">CertifyPro</span>
+        </div>
+        <div class="hidden md:flex items-center gap-6 mt-1" id="nav-tabs">
+            <a id="tab-dashboard" class="text-primary font-bold border-b-2 border-primary pb-1 transition-colors cursor-pointer" onclick="switchTab('dashboard')">Dashboard</a>
+            <a id="tab-templates" class="text-on-surface-variant hover:text-primary transition-colors pb-1 cursor-pointer" onclick="switchTab('templates')">Templates</a>
+            <a id="tab-batches" class="text-on-surface-variant hover:text-primary transition-colors pb-1 cursor-pointer" onclick="switchTab('batches')">Batches</a>
+            <a id="tab-verify" class="text-on-surface-variant hover:text-primary transition-colors pb-1 cursor-pointer" onclick="switchTab('verify')">Verify</a>
+        </div>
+    </div>
+    <div class="flex items-center gap-4">
+        <button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-low" title="Notifications">
+            <span class="material-symbols-outlined">notifications</span>
+        </button>
+        <button class="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-low hidden md:block" title="Settings">
+            <span class="material-symbols-outlined">settings</span>
+        </button>
+        <button onclick="createNewBatch()" class="bg-primary text-on-primary font-label-md text-label-md px-4 py-2 rounded-DEFAULT btn-hover-effect flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            Create New Batch
+        </button>
+        <div class="h-8 w-8 rounded-full bg-secondary-container flex items-center justify-center overflow-hidden border border-outline-variant ml-2">
+            <div class="h-full w-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-sm">A</div>
+        </div>
+    </div>
+</nav>
+
+<!-- Screen Container -->
+<main id="app-container" class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12">
+
+    <!-- SCREEN 1: DASHBOARD -->
+    <div id="screen-dashboard" class="screen-view">
+        <!-- Welcome Section -->
+        <div class="mb-10">
+            <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-2">Welcome back, Admin</h1>
+            <p class="font-body-lg text-body-lg text-on-surface-variant">Here's an overview of your recent certificate batches.</p>
+        </div>
+
+        <!-- Stats Overview (Bento Style) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+            <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant shadow-ambient-low flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="font-label-md text-label-md text-on-surface-variant">Total Certificates Issued</span>
+                    <span class="material-symbols-outlined text-primary bg-primary-fixed p-2 rounded-lg" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+                </div>
+                <div>
+                    <span id="stat-total-issued" class="font-headline-lg text-headline-lg text-on-surface">12,450</span>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">+15% this month</p>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant shadow-ambient-low flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="font-label-md text-label-md text-on-surface-variant">Active Batches</span>
+                    <span class="material-symbols-outlined text-secondary bg-secondary-fixed p-2 rounded-lg">pending_actions</span>
+                </div>
+                <div>
+                    <span id="stat-active-batches" class="font-headline-lg text-headline-lg text-on-surface">4</span>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">2 generating, 2 in draft</p>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant shadow-ambient-low flex flex-col justify-between">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="font-label-md text-label-md text-on-surface-variant">Verification Rate</span>
+                    <span class="material-symbols-outlined text-tertiary bg-tertiary-fixed p-2 rounded-lg">verified_user</span>
+                </div>
+                <div>
+                    <span id="stat-verification-rate" class="font-headline-lg text-headline-lg text-on-surface">87%</span>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Healthy engagement</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Batches Section -->
+        <div class="mb-8 flex justify-between items-end">
+            <div>
+                <h2 class="font-headline-md text-headline-md text-on-surface">Recent Batches</h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">Manage your latest certificate generation tasks.</p>
+            </div>
+            <a class="font-label-md text-label-md text-primary hover:underline flex items-center gap-1 cursor-pointer" onclick="switchTab('batches')">
+                View All <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </a>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="recent-batches-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Card 1: Completed -->
+            <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-ambient-low hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col cursor-pointer group">
+                <div class="p-6 flex-grow">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-[#dcfce7] text-[#166534] px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">check_circle</span> Completed
+                        </span>
+                        <button class="text-on-surface-variant hover:text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Web Design Summit 2024</h3>
+                    <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm mb-4">
+                        <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                        <span>Created: Oct 24, 2024</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+                        <span class="material-symbols-outlined text-[16px]">description</span>
+                        <span>450 certs generated</span>
+                    </div>
+                </div>
+                <div class="bg-surface-container-low px-6 py-4 border-t border-outline-variant flex justify-between items-center">
+                    <span class="font-label-md text-label-md text-primary">View Details</span>
+                    <button class="text-on-surface-variant hover:text-primary transition-colors" title="Download ZIP">
+                        <span class="material-symbols-outlined">download</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2: Generating -->
+            <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-ambient-low hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col cursor-pointer group relative">
+                <div class="absolute top-0 left-0 h-1 bg-surface-variant w-full">
+                    <div class="h-full bg-primary w-[65%] animate-pulse"></div>
+                </div>
+                <div class="p-6 flex-grow pt-7">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-secondary-fixed text-on-primary-fixed-variant px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> Generating (65%)
+                        </span>
+                        <button class="text-on-surface-variant hover:text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Data Science Bootcamp Cohort 8</h3>
+                    <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm mb-4">
+                        <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                        <span>Started: Oct 26, 2024</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+                        <span class="material-symbols-outlined text-[16px]">description</span>
+                        <span>1,200 certs pending</span>
+                    </div>
+                </div>
+                <div class="bg-surface-container-low px-6 py-4 border-t border-outline-variant flex justify-between items-center">
+                    <span class="font-label-md text-label-md text-on-surface-variant">Processing...</span>
+                    <button class="text-error hover:text-on-error-container transition-colors" title="Cancel Batch">
+                        <span class="material-symbols-outlined">cancel</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 3: Draft -->
+            <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-ambient-low hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col cursor-pointer group">
+                <div class="p-6 flex-grow">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-surface-container-high text-on-surface-variant px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">edit_document</span> Draft
+                        </span>
+                        <button class="text-on-surface-variant hover:text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Q4 Leadership Training</h3>
+                    <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm mb-4">
+                        <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                        <span>Last edited: Oct 25, 2024</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+                        <span class="material-symbols-outlined text-[16px]">description</span>
+                        <span>Data imported (75 rows)</span>
+                    </div>
+                </div>
+                <div class="bg-surface-container-low px-6 py-4 border-t border-outline-variant flex justify-between items-center">
+                    <span class="font-label-md text-label-md text-primary">Continue Editing</span>
+                    <button class="text-on-surface-variant hover:text-primary transition-colors" title="Edit Batch">
+                        <span class="material-symbols-outlined">edit</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 4: Completed -->
+            <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-ambient-low hover:shadow-lg transition-shadow duration-300 overflow-hidden flex flex-col cursor-pointer group">
+                <div class="p-6 flex-grow">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="bg-[#dcfce7] text-[#166534] px-3 py-1 rounded-full font-label-sm text-label-sm flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[14px]">check_circle</span> Completed
+                        </span>
+                        <button class="text-on-surface-variant hover:text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                    </div>
+                    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Employee of the Month (Oct)</h3>
+                    <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm mb-4">
+                        <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                        <span>Created: Oct 20, 2024</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
+                        <span class="material-symbols-outlined text-[16px]">description</span>
+                        <span>12 certs generated</span>
+                    </div>
+                </div>
+                <div class="bg-surface-container-low px-6 py-4 border-t border-outline-variant flex justify-between items-center">
+                    <span class="font-label-md text-label-md text-primary">View Details</span>
+                    <button class="text-on-surface-variant hover:text-primary transition-colors" title="Download ZIP">
+                        <span class="material-symbols-outlined">download</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PLACEHOLDERS FOR FUTURE SCREENS -->
+    <div id="screen-templates" class="screen-view hidden">
+        <h1 class="font-headline-lg text-on-surface mb-4">Templates Manager</h1>
+        <p class="text-on-surface-variant">Upload and manage SVG certificate templates.</p>
+    </div>
+
+    <div id="screen-batches" class="screen-view hidden">
+        <h1 class="font-headline-lg text-on-surface mb-4">Batches Center</h1>
+        <p class="text-on-surface-variant">Manage and launch certificate generation batches.</p>
+    </div>
+
+    <div id="screen-verify" class="screen-view hidden">
+        <h1 class="font-headline-lg text-on-surface mb-4">Certificate Verification</h1>
+        <p class="text-on-surface-variant">Verify certificate authenticity and QR signatures.</p>
+    </div>
+
+</main>
+
+<!-- Floating Action Button for Mobile -->
+<button onclick="createNewBatch()" class="fixed bottom-6 right-6 md:hidden bg-primary text-on-primary rounded-full p-4 shadow-lg flex items-center justify-center btn-hover-effect z-50">
+    <span class="material-symbols-outlined">add</span>
+</button>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

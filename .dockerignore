@@ -1,0 +1,24 @@
+# Private data must never end up inside an image
+.env
+.env.*
+*.db
+*.db-*
+storage/
+scratch/
+output/
+data/
+*.xlsx
+*.csv
+!frontend/public/samples/*
+*.zip
+fitz_output.*
+
+.git
+.venv
+**/__pycache__
+**/node_modules
+frontend/dist
+.pytest_cache
+.coverage
+tests/
+web/

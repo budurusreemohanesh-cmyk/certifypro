@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 860" width="540" height="860">
+  <rect width="540" height="860" fill="#ffffff"/>
+  <rect width="540" height="24" fill="#16325c"/>
+  <text x="270" y="150" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#111827">Scan to verify this card</text>
+  <image href="{{QR_CODE}}" x="110" y="200" width="320" height="320"/>
+  <text data-max-width="444" x="270" y="580" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#111827">{{PARTICIPANT_ID}}</text>
+  <text data-max-width="444" x="270" y="626" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" fill="#5b6675">{{EVENT_NAME}}</text>
+  <text x="270" y="780" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#5b6675">If found, please return this card to the organisers.</text>
+  <rect y="836" width="540" height="24" fill="#16325c"/>
+</svg>

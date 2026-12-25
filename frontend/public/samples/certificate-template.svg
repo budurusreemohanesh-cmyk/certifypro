@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1920" height="1358" fill="url(#bgGrad)"/>
+
+  <!-- Outer Border -->
+  <rect x="40" y="40" width="1840" height="1278" fill="none" stroke="url(#goldGrad)" stroke-width="8"/>
+  <!-- Inner Border -->
+  <rect x="60" y="60" width="1800" height="1238" fill="none" stroke="#1E293B" stroke-width="2" stroke-dasharray="8 4"/>
+
+  <!-- Header Banner -->
+  <text x="960" y="240" font-family="Arial, sans-serif" font-size="54" font-weight="bold" letter-spacing="4" text-anchor="middle" fill="#0F172A">CERTIFICATE OF ACHIEVEMENT</text>
+  <line x1="660" y1="280" x2="1260" y2="280" stroke="url(#goldGrad)" stroke-width="4"/>
+
+  <!-- Body Content -->
+  <text x="960" y="420" font-family="Georgia, serif" font-size="28" font-style="italic" text-anchor="middle" fill="#475569">This is proudly presented to</text>
+
+  <!-- Participant Name -->
+  <text x="960" y="560" font-family="Arial, sans-serif" font-size="64" font-weight="bold" text-anchor="middle" fill="#1E3A8A">{{NAME}}</text>
+  <line x1="460" y1="600" x2="1460" y2="600" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Event Description -->
+  <text x="960" y="720" font-family="Georgia, serif" font-size="30" text-anchor="middle" fill="#334155">for outstanding performance and successful completion of</text>
+  <text x="960" y="800" font-family="Arial, sans-serif" font-size="42" font-weight="bold" text-anchor="middle" fill="#D97706">{{EVENT}}</text>
+
+  <!-- Date & Signatures Section -->
+  <text x="500" y="1000" font-family="Arial, sans-serif" font-size="24" text-anchor="middle" fill="#475569">Date: {{DATE}}</text>
+  <line x1="350" y1="1020" x2="650" y2="1020" stroke="#94A3B8" stroke-width="1.5"/>
+
+  <text x="1420" y="1000" font-family="Georgia, serif" font-size="24" font-style="italic" text-anchor="middle" fill="#475569">Authorized Signature</text>
+  <line x1="1270" y1="1020" x2="1570" y2="1020" stroke="#94A3B8" stroke-width="1.5"/>
+
+  <!-- Footer Certificate ID -->
+  <text x="960" y="1220" font-family="Courier New, monospace" font-size="20" letter-spacing="2" text-anchor="middle" fill="#64748B">ID: {{CERTIFICATE_ID}}</text>
+</svg>

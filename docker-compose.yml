@@ -1,0 +1,42 @@
+# Everything on one computer: docker compose up --build, then open http://localhost:8000
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: certifypro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-only-reachable-inside-docker}
+      POSTGRES_DB: certifypro
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U certifypro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: postgresql://certifypro:${POSTGRES_PASSWORD:-only-reachable-inside-docker}@db:5432/certifypro
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8000}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      DEMO_ENABLED: ${DEMO_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      # Set to your proxy's address when the app runs behind one, so https and visitors are recognised
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+    volumes:
+      - storage:/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  storage:
