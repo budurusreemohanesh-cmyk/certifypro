@@ -41,6 +41,12 @@ def test_other_websites_are_refused(visitor: TestClient) -> None:
     assert visitor.get("/overview", headers={"Host": "192.168.1.20:8010"}).status_code == 200
 
 
+def test_links_point_to_where_the_app_is_used(visitor: TestClient) -> None:
+    visitor.patch("/club", json={"name": "A"}, headers={"Origin": "http://localhost:8010"})
+    visitor.patch("/club", json={"name": "B"}, headers={"Origin": "http://localhost:5173"})
+    assert visitor.get("/settings").json()["public_app_url"] == "http://localhost:8010"
+
+
 def test_turning_login_on_later_keeps_the_data(visitor: TestClient, db_session, monkeypatch) -> None:
     monkeypatch.setattr(settings, "LOGIN_REQUIRED", True)
     assert visitor.get("/templates").status_code == 401

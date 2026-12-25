@@ -13,7 +13,7 @@ from app.config import settings
 
 from app.db import get_db
 from app.models.account import ROLES, Club, LoginSession, Membership, User, now
-from app.services.app_settings import get_app_settings
+from app.services.app_settings import get_app_settings, learn_address
 from app.services.clubs import open_membership
 from app.services.security import hash_token
 
@@ -67,6 +67,7 @@ def refuse_other_websites(request: Request, db: Session) -> None:
         sender = urlsplit(origin).hostname or ""
         if sender != host and not (_is_local(sender) and _is_local(host)):
             raise HTTPException(status_code=403, detail="This request came from another website.")
+        learn_address(db, origin)
 
 
 def current_context(request: Request, db: Session = Depends(get_db)) -> Context:

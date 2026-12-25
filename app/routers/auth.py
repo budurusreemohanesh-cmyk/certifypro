@@ -11,10 +11,9 @@ from app.config import settings
 from app.db import get_db
 from app.deps import COOKIE, Context, current_context, find_session
 from app.models.account import AccessLink, Club, LoginSession, Membership, User, now
-from app.models.app_setting import AppSetting
 from app.routers.id_cards import STARTER_TEMPLATE_NAME
 from app.services import clubs, demo, mailer
-from app.services.app_settings import get_app_settings, save_app_settings
+from app.services.app_settings import get_app_settings, learn_address
 from app.services.security import check_password, hash_password, hash_token, limit, new_token
 
 router = APIRouter()
@@ -158,11 +157,8 @@ def sign_up(form: SignUp, request: Request, response: Response, db: Session = De
     if first:
         clubs.adopt_unowned_data(db, club, built_in=[STARTER_TEMPLATE_NAME])
     db.commit()
-    origin = request.headers.get("origin", "")
-    if first and origin.startswith(("http://", "https://")) and not db.get(AppSetting, "public_app_url") \
-            and settings.PUBLIC_APP_URL == type(settings).model_fields["PUBLIC_APP_URL"].default:
-        # Nobody has chosen an address yet, so links point to where the site is being used
-        save_app_settings(db, {"public_app_url": origin})
+    if first:
+        learn_address(db, request.headers.get("origin"))
     start_session(request, response, db, user.id, club.id)
     return {"message": "Account created"}
 

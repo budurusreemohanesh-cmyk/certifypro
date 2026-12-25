@@ -1,6 +1,6 @@
 """Reads and writes the settings that organisers can change in the app."""
 
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 from urllib.parse import quote
 from sqlalchemy.orm import Session
 
@@ -23,6 +23,13 @@ def save_app_settings(db: Session, values: Dict[str, Any]) -> Dict[str, Any]:
         db.merge(AppSetting(key=key, value=str(value)))
     db.commit()
     return get_app_settings(db)
+
+
+def learn_address(db: Session, origin: Optional[str]) -> None:
+    """Points links to where the site is being used, unless somebody has already chosen an address."""
+    chosen = settings.PUBLIC_APP_URL != type(settings).model_fields["PUBLIC_APP_URL"].default
+    if origin and origin.startswith(("http://", "https://")) and not chosen and not db.get(AppSetting, "public_app_url"):
+        save_app_settings(db, {"public_app_url": origin})
 
 
 def verification_url(public_app_url: str, credential_id: str) -> str:
