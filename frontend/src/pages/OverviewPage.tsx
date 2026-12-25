@@ -52,7 +52,7 @@ function Hero({ name, data }: { name: string; data?: Overview }) {
   ];
   return (
     <section className="relative overflow-hidden rounded-2xl bg-navy text-white">
-      <Rosette className="absolute -right-24 -top-32 size-[34rem] text-gold/25" />
+      <Rosette className="absolute -right-28 -top-24 size-[24rem] text-gold/25 xl:-right-24 xl:-top-32 xl:size-[34rem]" />
       <div className="relative px-6 pb-7 pt-8 sm:px-10 sm:pt-10">
         <h1 className="text-navy-text">{name}</h1>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-4">
