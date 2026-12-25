@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ChevronDown, Download, Eye, Link2, Mail, Search } from "lucide-react";
 import {
   batchDownloadPath,
@@ -23,7 +23,7 @@ import DesignPreview from "../components/DesignPreview";
 import Dialog from "../components/Dialog";
 import EmailDialog from "../components/EmailDialog";
 import { shrinkPhoto } from "../components/PhotosStep";
-import { Button, buttonClass, EmptyState, inputClass, Loading, LoadError, Notice, PageHeader, StatusBadge } from "../components/ui";
+import { Button, buttonClass, DesignThumb, inputClass, Loading, LoadError, Notice, PageHeader, Panel, StatusBadge } from "../components/ui";
 import { countOf, formatDate, formatNumber, useLoad } from "../util";
 
 const PAGE_SIZE = 25;
@@ -34,9 +34,11 @@ export default function BatchPage() {
   const id = params.batchId!;
   const label = KIND_LABEL[kind];
 
-  const [searchText, setSearchText] = useState("");
+  const [address] = useSearchParams();
+  const found = address.get("find") ?? "";
+  const [searchText, setSearchText] = useState(found);
   const [query, setQuery] = useState<{ search: string; status: RecordStatus | ""; page: number }>({
-    search: "",
+    search: found,
     status: "",
     page: 0,
   });
@@ -129,12 +131,7 @@ export default function BatchPage() {
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <StatusBadge status={batch.status} />
-            {!generating && (
-              <span>
-                {formatNumber(batch.completed_rows)} of {countOf(batch.total_rows, label.one)} created
-              </span>
-            )}
-            {batch.template_name && <span>Design: {batch.template_name}</span>}
+            {batch.template_name && <span>{batch.template_name}</span>}
             <span>Created {formatDate(batch.created_at)}</span>
           </span>
         }
@@ -150,6 +147,8 @@ export default function BatchPage() {
           ) : undefined
         }
       />
+
+      {!isDraft && !generating && <Figures batch={batch} />}
 
       <div className="mb-6 space-y-3 empty:hidden">
         {problem && <Notice tone="error">{problem}</Notice>}
@@ -257,7 +256,9 @@ export default function BatchPage() {
               <option value="failed">Failed</option>
             </select>
           </div>
-          <Records batch={batch} onPreview={setPreview} onError={setProblem} />
+          <Panel>
+            <Records batch={batch} onPreview={setPreview} onError={setProblem} />
+          </Panel>
           <Pagination
             page={query.page}
             total={batch.records_total}
@@ -284,11 +285,46 @@ export default function BatchPage() {
   );
 }
 
+/** What has happened with this batch so far. */
+function Figures({ batch }: { batch: BatchDetail }) {
+  const figures: { label: string; value: number; of?: number; to?: string }[] = [
+    { label: "Created", value: batch.completed_rows, of: batch.total_rows },
+    { label: "Emailed", value: batch.email.sent, of: batch.completed_rows },
+  ];
+  if (batch.kind === "id-card") {
+    figures.push({ label: "Checked in", value: batch.present ?? 0, of: batch.completed_rows, to: batch.completed_rows ? `/check-in/${batch.id}` : undefined });
+  }
+  return (
+    <div className="mb-6 flex overflow-hidden rounded-xl border border-line bg-white">
+      <DesignThumb kind={batch.kind} id={batch.template_id} className="w-28 border-r border-line p-3 max-sm:hidden" />
+      <dl className="grid flex-1 grid-cols-3 divide-x divide-line">
+        {figures.map(({ label, value, of, to }) => (
+          <div key={label} className={`relative flex flex-col justify-center px-4 py-5 sm:px-8 ${to ? "hover:bg-panel" : ""}`}>
+            <dt className="text-xs text-muted">
+              {to ? (
+                <Link to={to} className="font-medium text-accent after:absolute after:inset-0">
+                  {label}
+                </Link>
+              ) : (
+                label
+              )}
+            </dt>
+            <dd className="mt-1 tabular-nums">
+              <span className="font-display text-2xl font-bold sm:text-3xl">{formatNumber(value)}</span>
+              {of !== undefined && <span className="ml-1.5 text-muted max-sm:block max-sm:ml-0">of {formatNumber(of)}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 function Progress({ batch, progress }: { batch: BatchDetail; progress?: { completed_rows: number; failed_rows: number } }) {
   const done = progress ? progress.completed_rows + progress.failed_rows : batch.completed_rows;
   const percent = batch.total_rows ? Math.min(100, Math.round((done / batch.total_rows) * 100)) : 0;
   return (
-    <div className="rounded-lg border border-line p-4">
+    <div className="rounded-xl border border-line bg-white p-5">
       <div className="mb-2 flex justify-between gap-4">
         <p className="font-medium">Creating {KIND_LABEL[batch.kind].many}</p>
         <p className="tabular-nums text-muted">
@@ -412,22 +448,22 @@ function Records({
   };
 
   if (batch.records.length === 0) {
-    return <EmptyState title="No one matches">Try a different name, ID or status.</EmptyState>;
+    return <p className="px-5 py-14 text-center text-muted">No one matches. Try a different name, ID or status.</p>;
   }
   return (
     <table className="w-full border-collapse text-left">
-      <thead className="border-b border-line text-xs text-muted">
+      <thead className="border-b border-line bg-panel/60 text-xs text-muted">
         <tr>
-          <th className="py-2 pr-4 font-medium">Name</th>
-          <th className="hidden py-2 pr-4 font-medium sm:table-cell">ID</th>
-          <th className="hidden py-2 pr-4 font-medium sm:table-cell">Status</th>
-          <th className="py-2 text-right font-medium">Actions</th>
+          <th className="px-4 py-3 font-medium sm:px-5">Name</th>
+          <th className="hidden px-4 py-3 font-medium sm:table-cell">ID</th>
+          <th className="hidden px-4 py-3 font-medium sm:table-cell">Status</th>
+          <th className="px-4 py-3 text-right font-medium sm:px-5">Actions</th>
         </tr>
       </thead>
       <tbody className="divide-y divide-line">
         {batch.records.map((record) => (
           <tr key={record.id} className="hover:bg-panel">
-            <td className="py-2.5 pr-4">
+            <td className="px-4 py-3 sm:px-5">
               <p className="font-medium">{record.title}</p>
               <p className="text-xs text-muted sm:hidden">{record.publicId}</p>
               {record.detail && <p className="text-xs text-muted">{record.detail}</p>}
@@ -436,11 +472,11 @@ function Records({
               {record.emailStatus === "sent" && <p className="text-xs text-ok">Emailed to {record.email}</p>}
               {record.emailStatus === "failed" && <p className="text-xs text-bad">Not emailed: {record.emailError}</p>}
             </td>
-            <td className="hidden py-2.5 pr-4 tabular-nums text-muted sm:table-cell lg:whitespace-nowrap">{record.publicId}</td>
-            <td className="hidden py-2.5 pr-4 sm:table-cell">
+            <td className="hidden px-4 py-3 tabular-nums text-muted sm:table-cell lg:whitespace-nowrap">{record.publicId}</td>
+            <td className="hidden px-4 py-3 sm:table-cell">
               <StatusBadge status={record.status} />
             </td>
-            <td className="py-1.5">
+            <td className="px-2 py-1.5 sm:px-3">
               <div className="flex items-center justify-end">
                 {copied === record.id && (
                   <span role="status" className="mr-1 text-xs text-ok">

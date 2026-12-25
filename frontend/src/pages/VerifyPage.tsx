@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import { verifyCredential, type Verification } from "../api";
+import { Band, Rosette } from "../components/Guilloche";
 import { Wordmark } from "../components/Shell";
 import { Button, Loading, LoadError, TextField } from "../components/ui";
 import { formatDate, useLoad } from "../util";
@@ -15,15 +16,18 @@ export default function VerifyPage() {
     return <Navigate to={`/verify/${encodeURIComponent(oldLinkId)}`} replace />;
   }
   return (
-    <div className="flex min-h-dvh flex-col bg-panel">
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-panel">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-72 overflow-hidden bg-navy">
+        <Rosette className="absolute -right-32 -top-40 size-[38rem] text-gold/20" />
+      </div>
       <title>{credentialId ? `Verify ${credentialId} | CertifyPro` : "Verify a card or certificate | CertifyPro"}</title>
-      <header className="border-b border-line bg-white px-4 py-3">
-        <div className="mx-auto max-w-lg">
-          <Wordmark />
+      <header className="relative py-6">
+        <div className="mx-auto max-w-lg px-4">
+          <Wordmark light />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-lg flex-1 space-y-5 px-4 py-8">
-        {credentialId ? <Result key={credentialId} id={credentialId} /> : <h1 className="text-2xl font-semibold tracking-tight">Verify a card or certificate</h1>}
+      <main className="relative mx-auto w-full max-w-lg flex-1 space-y-5 px-4 pb-10 pt-4">
+        {credentialId ? <Result key={credentialId} id={credentialId} /> : <h1 className="font-display text-3xl font-bold text-white">Check a card or certificate</h1>}
         <Lookup key={`form-${credentialId}`} secondary={Boolean(credentialId)} />
       </main>
     </div>
@@ -38,7 +42,7 @@ function Lookup({ secondary }: { secondary: boolean }) {
     if (id.trim()) navigate(`/verify/${encodeURIComponent(id.trim())}`);
   };
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-xl border border-line bg-white p-5">
+    <form onSubmit={submit} className="space-y-3 rounded-2xl border border-line bg-white p-6">
       <TextField
         label={secondary ? "Check another ID" : "ID"}
         hint="Printed under the QR code on a card, or on the certificate."
@@ -96,17 +100,18 @@ function Result({ id }: { id: string }) {
     ...(data.issuer ? [["Issued by", data.issuer.name] as [string, string]] : []),
   ];
   return (
-    <section className="overflow-hidden rounded-xl border border-line bg-white">
-      <div className={`flex items-center gap-3 px-5 py-4 ${state.tone}`}>
-        <Icon className="size-7 shrink-0" aria-hidden />
-        <h1 id="result" tabIndex={-1} className="text-lg font-semibold outline-none">
+    <section className="overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-line">
+      <div className={`relative flex items-center gap-3.5 overflow-hidden px-6 py-5 ${state.tone}`}>
+        <Band className="absolute inset-0 size-full text-white/20" />
+        <Icon className="relative size-9 shrink-0" aria-hidden />
+        <h1 id="result" tabIndex={-1} className="relative font-display text-xl font-bold outline-none">
           {state.title(data.kind === "id-card" ? "ID card" : "certificate")}
         </h1>
       </div>
-      <div className="p-5">
+      <div className="p-6">
         {state.text && <p className="mb-4">{state.text}</p>}
         {data.issuer?.logo && <img src={data.issuer.logo} alt="" className="mb-4 h-14 max-w-40 object-contain" />}
-        {data.name && <p className="mb-4 text-xl font-semibold">{data.name}</p>}
+        {data.name && <p className="mb-5 font-display text-2xl font-bold">{data.name}</p>}
         <dl className="space-y-2.5">
           {rows.map(([term, value]) => (
             <div key={term} className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3">

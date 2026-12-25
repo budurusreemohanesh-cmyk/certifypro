@@ -16,7 +16,7 @@ export default function Stepper({ current, photos = false }: { current: StepName
           <li key={label} aria-current={active ? "step" : undefined} className={`flex items-center gap-2 ${active ? "font-medium" : "text-muted"}`}>
             <span
               className={`grid size-6 place-items-center rounded-full text-xs font-medium ${
-                active ? "bg-accent text-white" : done ? "bg-accent-soft text-accent" : "bg-panel ring-1 ring-line"
+                active ? "bg-navy text-white" : done ? "bg-accent-soft text-accent" : "bg-panel ring-1 ring-line"
               }`}
             >
               {done ? <Check className="size-3.5" aria-label="Done" /> : step}

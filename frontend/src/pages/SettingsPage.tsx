@@ -22,12 +22,12 @@ type Result = { tone: "success" | "error"; text: string };
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="grid gap-x-10 gap-y-4 border-t border-line py-8 first:border-t-0 first:pt-0 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <section className="grid gap-x-10 gap-y-4 pb-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <div>
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 className="font-display text-lg font-bold">{title}</h2>
         {description && <p className="mt-1 text-muted">{description}</p>}
       </div>
-      <div className="max-w-xl">{children}</div>
+      <div className="max-w-2xl rounded-xl border border-line bg-white p-5 sm:p-6">{children}</div>
     </section>
   );
 }
@@ -59,9 +59,9 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       {can("owner") && <ClubSection />}
-      {can("organiser") && <MembersSection />}
+      {can("organiser") && me.login_required && <MembersSection />}
       {me.user.is_admin && <SiteSection />}
-      {me.club.is_demo ? null : <PasswordSection />}
+      {me.login_required && !me.club.is_demo && <PasswordSection />}
     </>
   );
 }
@@ -76,7 +76,7 @@ function ClubSection() {
       await refresh();
     }, success);
   return (
-    <Section title="Club" description="Shown to anyone who checks one of your cards or certificates.">
+    <Section title={me.login_required ? "Club" : "Workspace"} description="Shown to anyone who checks one of your cards or certificates.">
       <form
         className="space-y-4"
         onSubmit={(event) => {
@@ -252,6 +252,7 @@ function MembersSection() {
 }
 
 function SiteSection() {
+  const { me } = useMe();
   const { data, error, reload } = useLoad(getSettings, []);
   const [form, setForm] = useState<AppSettings>();
   const { busy, run, notice } = useAction();
@@ -273,6 +274,11 @@ function SiteSection() {
             void run(async () => setForm(await saveSettings(form)), "Saved. New batches will use it.");
           }}
         >
+          {!me.login_required && (
+            <Notice tone="warning" title="Login is off">
+              Anyone who can open this address sees every participant. Before other people can reach it, set LOGIN_REQUIRED=true in the .env file and restart.
+            </Notice>
+          )}
           <div>
             <TextField
               label="Web address"

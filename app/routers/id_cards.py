@@ -23,17 +23,31 @@ from app.config import settings
 from app.db import get_db
 from app.deps import Context, organiser
 from app.models.account import Club
+from app.models.check_in import CheckIn
 from app.models.id_card import IdCardTemplate, IdCardBatch, ParticipantCard, CardStatus
 from app.services import batch_email, card_templates, clubs, demo, id_card_engine, photos
 from app.services.app_settings import get_app_settings, verification_url
 from app.services.security import limit
-from app.services.files import read_table, safe_filename, sample_records, send_temporary_file, slugify
+from app.services.files import read_table, safe_filename, sample_records, send_temporary_file, send_thumbnail, slugify
 
 logger = logging.getLogger("certifypro.routers.id_cards")
 
 router = APIRouter()
 
 STARTER_TEMPLATE_NAME = "Classic Event Badge"
+
+SAMPLE_PERSON = {
+    "name": "Alex Mercer",
+    "role": "Participant",
+    "team_name": "ByteCrafters",
+    "college": "City College",
+    "phone": "00000 00000",
+    "social_handle": "alex_codes",
+    "registration_id": "EVENT-0001",
+    "participant_id": "EVENT-0001",
+    "seat_no": "A-12",
+    "watermark": "MERCER",
+}
 
 
 def id_card_dir(*parts: str) -> str:
@@ -472,21 +486,22 @@ def delete_id_card_template(
     db.commit()
 
 
+@router.get("/templates/{template_id}/thumbnail")
+def id_card_thumbnail(
+    template_id: uuid.UUID, context: Context = Depends(organiser), db: Session = Depends(get_db)
+) -> FileResponse:
+    """A small picture of the front of a design."""
+    template = get_template_or_404(template_id, db, context)
+    cfg = template_config(template, "Your event", "sample")
+    return send_thumbnail(
+        template.id, template.updated_at, lambda: id_card_engine.generate_id_card_front_svg(SAMPLE_PERSON, cfg)
+    )
+
+
 @router.post("/templates/preview")
 def preview_id_card_template(req: PreviewRequest, context: Context = Depends(organiser), db: Session = Depends(get_db)) -> Dict[str, Any]:
     """Renders Front and Back SVG strings for live preview using provided sample data and design."""
-    sample = req.sample_data or {
-        "name": "Alex Mercer",
-        "role": "Participant",
-        "team_name": "ByteCrafters",
-        "college": "City College",
-        "phone": "00000 00000",
-        "social_handle": "alex_codes",
-        "registration_id": "EVENT-0001",
-        "participant_id": "EVENT-0001",
-        "seat_no": "A-12",
-        "watermark": "MERCER",
-    }
+    sample = req.sample_data or SAMPLE_PERSON
     url = verification_url(get_app_settings(db)["public_app_url"], str(sample.get("participant_id") or "EVENT-0001"))
     if req.template_id:
         template = get_template_or_404(req.template_id, db, context)
@@ -658,6 +673,7 @@ def get_id_card_batch(
         "sample_records": samples,
         "uses_photos": any(field["key"] == "photo_url" for field in b.template.field_schema),
         "email": batch_email.summary(db, ParticipantCard, batch_id),
+        "present": db.query(CheckIn).filter(CheckIn.batch_id == batch_id).count(),
         "email_column": batch_email.suggest_column(detected_columns),
         "missing_files": sum(not has_all_files(c) for c in generated),
         "outdated_links": sum(c.qr_payload != verification_url(base_url, c.participant_id) for c in generated),

@@ -27,7 +27,9 @@ class Settings(BaseSettings):
     # links until a different one is saved on the Settings page.
     PUBLIC_APP_URL: str = "http://localhost:5173"
 
-    # Accounts
+    # Accounts. When login is off, everyone who can reach the app shares one workspace and
+    # sees everything in it. Turn it on before the app can be reached from the internet.
+    LOGIN_REQUIRED: bool = False
     ALLOW_SIGNUP: bool = True
     # Shows "Try the demo": a private club with made-up people, deleted after a day
     DEMO_ENABLED: bool = False

@@ -18,7 +18,7 @@ import { useMe } from "../auth";
 import DesignPreview from "../components/DesignPreview";
 import PhotosStep from "../components/PhotosStep";
 import Stepper from "../components/Stepper";
-import { Button, inputClass, Loading, LoadError, Notice, PageHeader } from "../components/ui";
+import { Button, inputClass, Loading, LoadError, Notice, PageHeader, Panel } from "../components/ui";
 import { countOf, formatNumber, isPrivateAddress, useLoad } from "../util";
 
 type Mapping = Record<string, string>;
@@ -126,8 +126,9 @@ function Match({
       <p className="mb-4 text-muted">
         Choose which spreadsheet column fills each part of the design. We've matched the ones we recognised.
       </p>
-      <table className="w-full border-collapse text-left">
-        <thead className="border-b border-line text-xs text-muted">
+      <Panel>
+      <table className="w-full border-collapse text-left [&_td:first-child]:pl-5 [&_td:last-child]:pr-5 [&_th:first-child]:pl-5">
+        <thead className="border-b border-line bg-panel/60 text-xs text-muted">
           <tr>
             <th className="w-1/3 py-2 pr-4 font-medium">In the design</th>
             <th className="py-2 pr-4 font-medium">Spreadsheet column</th>
@@ -172,6 +173,7 @@ function Match({
           ))}
         </tbody>
       </table>
+      </Panel>
 
       {problem && (
         <Notice tone="error" className="mt-5">
@@ -242,7 +244,7 @@ function Review({
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-5">
-        <dl className="divide-y divide-line border-y border-line">
+        <dl className="divide-y divide-line rounded-xl border border-line bg-white px-5 py-1">
           {[
             ["Design", template.name],
             ["People in the spreadsheet", formatNumber(total)],

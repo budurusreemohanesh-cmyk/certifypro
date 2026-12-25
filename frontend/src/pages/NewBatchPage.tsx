@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Plus } from "lucide-react";
-import { createBatch, listTemplates, previewTemplate, type Kind, type Template } from "../api";
+import { createBatch, listTemplates, type Kind, type Template } from "../api";
 import Stepper from "../components/Stepper";
 import UploadZone from "../components/UploadZone";
-import { Button, buttonClass, Loading, LoadError, Notice, PageHeader, SvgImage, TextField } from "../components/ui";
+import { Button, buttonClass, DesignThumb, Loading, LoadError, Notice, PageHeader, TextField } from "../components/ui";
 import { useLoad } from "../util";
 
 const prefixFrom = (eventName: string) =>
@@ -41,7 +41,7 @@ function DesignStep({ templates, onChoose }: { templates: Template[]; onChoose: 
     <div className="space-y-10">
       {(["id-card", "certificate"] as Kind[]).map((kind) => (
         <section key={kind}>
-          <h2 className="mb-3 text-base font-semibold">{kind === "id-card" ? "ID cards" : "Certificates"}</h2>
+          <h2 className="mb-4 font-display text-lg font-bold">{kind === "id-card" ? "ID cards" : "Certificates"}</h2>
           <TemplateGrid templates={templates.filter((template) => template.kind === kind)} kind={kind} onChoose={onChoose} />
         </section>
       ))}
@@ -59,16 +59,16 @@ export function TemplateGrid({
   onChoose: (template: Template) => void;
 }) {
   return (
-    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-4">
       {templates.map((template) => (
         <li key={template.id}>
           <button
             type="button"
             onClick={() => onChoose(template)}
-            className="group flex h-full w-full flex-col overflow-hidden rounded-lg border border-line text-left hover:border-accent"
+            className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-white text-left transition-shadow hover:border-field/60 hover:shadow-lg"
           >
-            <Thumbnail template={template} />
-            <span className="block flex-1 border-t border-line p-3">
+            <DesignThumb kind={template.kind} id={template.id} className="h-64 w-full p-5 [&>img]:drop-shadow-md [&>img]:transition-transform group-hover:[&>img]:scale-[1.03]" />
+            <span className="block flex-1 border-t border-line p-4">
               <span className="block font-medium group-hover:text-accent">{template.name}</span>
               <span className="block text-xs text-muted">
                 {template.built_in ? "Included" : template.editable ? "Made here" : "Uploaded"}
@@ -80,22 +80,13 @@ export function TemplateGrid({
       <li>
         <Link
           to={`/templates/new?kind=${kind}`}
-          className="flex h-full min-h-40 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-field p-4 text-center font-medium text-accent hover:border-accent hover:bg-panel"
+          className="flex h-full min-h-48 flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-field p-4 text-center font-medium text-accent hover:border-accent hover:bg-white"
         >
           <Plus className="size-5" aria-hidden />
           New design
         </Link>
       </li>
     </ul>
-  );
-}
-
-function Thumbnail({ template }: { template: Template }) {
-  const { data, error } = useLoad(() => previewTemplate(template.kind, template.id), [template.kind, template.id]);
-  return (
-    <span className="grid h-48 w-full place-items-center bg-panel p-3 text-xs text-muted">
-      {data ? <SvgImage svg={data.front} alt="" className="h-42 w-full object-contain drop-shadow-sm" /> : error ? "No preview" : null}
-    </span>
   );
 }
 
@@ -128,10 +119,14 @@ function PeopleStep({ template, onChangeDesign }: { template: Template; onChange
 
   return (
     <form onSubmit={submit} className="max-w-xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-panel px-4 py-3">
-        <p>
-          <span className="text-muted">Design:</span> <span className="font-medium">{template.name}</span>
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white py-3 pl-3 pr-4">
+        <div className="flex items-center gap-4">
+          <DesignThumb kind={template.kind} id={template.id} className="h-16 w-12 rounded-md ring-1 ring-line" />
+          <p>
+            <span className="block text-xs text-muted">Design</span>
+            <span className="font-medium">{template.name}</span>
+          </p>
+        </div>
         <Button variant="quiet" onClick={onChangeDesign}>
           Change
         </Button>

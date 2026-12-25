@@ -8,6 +8,9 @@ import tempfile
 from typing import Any, Callable, Dict, List, Union
 
 import pandas as pd
+
+import pdf_export
+from app.config import settings
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
@@ -57,6 +60,14 @@ def safe_filename(value: str) -> str:
 def slugify(value: str, fallback: str = "event") -> str:
     """Readable, filesystem-safe version of an event name."""
     return re.sub(r"[^A-Za-z0-9]+", "-", value).strip("-")[:60] or fallback
+
+
+def send_thumbnail(design_id: Any, version: Any, draw: Callable[[], str]) -> FileResponse:
+    """A small picture of a design, drawn once per version and then kept."""
+    path = os.path.join(settings.STORAGE_ROOT, "thumbnails", f"{design_id}-{int(version.timestamp())}.jpg")
+    if not os.path.exists(path):
+        pdf_export.thumbnail(draw(), path)
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 
 
 def send_temporary_file(build: Callable[[str], Any], filename: str, media_type: str) -> FileResponse:

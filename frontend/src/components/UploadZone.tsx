@@ -39,7 +39,7 @@ export default function UploadZone({
         {label}
       </p>
       {file ? (
-        <div className="flex items-center gap-3 rounded-md border border-line px-3 py-2.5">
+        <div className="flex items-center gap-3 rounded-md border border-line bg-white px-3 py-2.5">
           <FileText className="size-5 shrink-0 text-accent" aria-hidden />
           <span className="min-w-0 flex-1 truncate">{file.name}</span>
           <span className="text-xs text-muted">{Math.max(1, Math.round(file.size / 1024))} KB</span>
@@ -65,7 +65,7 @@ export default function UploadZone({
             choose(event.dataTransfer.files[0]);
           }}
           className={`flex flex-col items-center gap-1 rounded-md border border-dashed px-4 py-7 text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${
-            dragging ? "border-accent bg-accent-soft" : "border-field hover:border-accent hover:bg-panel"
+            dragging ? "border-accent bg-accent-soft" : "border-field bg-white hover:border-accent"
           }`}
         >
           <Upload className="mb-1 size-5 text-accent" aria-hidden />

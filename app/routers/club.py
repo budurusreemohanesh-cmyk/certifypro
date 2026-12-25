@@ -10,6 +10,7 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db import get_db
 from app.deps import Context, organiser, owner
 from app.models.account import ROLES, AccessLink, LoginSession, Membership, now
@@ -102,6 +103,8 @@ def create_invite(
     """Makes a one-time invitation link, and emails it when an address is given and email is set up."""
     if context.club.is_demo:
         raise HTTPException(status_code=403, detail="Invitations aren't available in the demo.")
+    if not settings.LOGIN_REQUIRED:
+        raise HTTPException(status_code=409, detail="Login is off, so there is nobody to invite.")
     token = new_token()
     db.add(AccessLink(
         kind="invite", token_hash=hash_token(token), club_id=context.club_id, role=form.role, email=form.email,

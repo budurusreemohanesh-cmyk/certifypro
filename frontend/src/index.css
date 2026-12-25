@@ -2,12 +2,19 @@
 
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Archivo", "Inter", system-ui, sans-serif;
 
   --color-ink: #15181e;
   --color-muted: #59616e;
   --color-line: #e3e6eb;
   --color-field: #8b93a1;
-  --color-panel: #f7f8fa;
+  --color-panel: #f3f5f9;
+
+  /* The frame: deep ink with a little gold, like a printed certificate */
+  --color-navy: #0f2142;
+  --color-navy-light: #1b3560;
+  --color-navy-text: #b9c6dc;
+  --color-gold: #e2ab3c;
 
   --color-accent: #1f4bb8;
   --color-accent-strong: #183c96;
@@ -32,6 +39,11 @@
 
   h1, h2, h3 {
     text-wrap: balance;
+  }
+
+  .font-display {
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
   }
 
   button:not(:disabled), summary, label:has(input[type="radio"], input[type="checkbox"]) {

@@ -115,6 +115,7 @@ def describe(context: Context, db: Session) -> Dict[str, Any]:
         },
         "role": context.role,
         "clubs": [{"id": str(m.club_id), "name": m.club.name} for m in memberships],
+        "login_required": settings.LOGIN_REQUIRED,
         "email_ready": mailer.is_ready() and not context.club.is_demo,
     }
 
@@ -122,7 +123,7 @@ def describe(context: Context, db: Session) -> Dict[str, Any]:
 @router.get("/options")
 def options() -> Dict[str, bool]:
     """What the welcome page should offer."""
-    return {"signup": settings.ALLOW_SIGNUP, "demo": settings.DEMO_ENABLED, "password_email": mailer.is_ready()}
+    return {"signup": settings.ALLOW_SIGNUP and settings.LOGIN_REQUIRED, "demo": settings.DEMO_ENABLED, "password_email": mailer.is_ready()}
 
 
 @router.get("/me")
@@ -135,16 +136,25 @@ def me(context: Context = Depends(current_context), db: Session = Depends(get_db
 def sign_up(form: SignUp, request: Request, response: Response, db: Session = Depends(get_db)) -> Dict[str, str]:
     """Creates a person and their club, and signs them in."""
     limit(request, "signup", 10, 3600)
-    first = not db.query(Club).filter(Club.expires_at.is_(None)).first()
+    if not settings.LOGIN_REQUIRED:
+        raise HTTPException(status_code=403, detail="Accounts are switched off here. Set LOGIN_REQUIRED=true to use them.")
+    # The workspace used while login was off belongs to whoever signs up first
+    shared = db.query(User).filter(User.email == clubs.LOCAL_EMAIL).first()
+    first = shared is not None or not db.query(Club).filter(Club.expires_at.is_(None)).first()
     if not settings.ALLOW_SIGNUP and not first:
         raise HTTPException(status_code=403, detail="New accounts are switched off here. Ask a club for an invitation.")
     if db.query(User).filter(User.email == form.email).first():
         raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in instead.")
 
-    user = User(name=form.name, email=form.email, password_hash=hash_password(form.password), is_admin=first)
+    user = shared or User(is_admin=first)
+    user.name, user.email, user.password_hash = form.name, form.email, hash_password(form.password)
     db.add(user)
     db.flush()
-    club = clubs.create_club(db, user, form.club_name)
+    if shared:
+        club = db.query(Membership).filter(Membership.user_id == user.id).one().club
+        club.name = form.club_name
+    else:
+        club = clubs.create_club(db, user, form.club_name)
     if first:
         clubs.adopt_unowned_data(db, club, built_in=[STARTER_TEMPLATE_NAME])
     db.commit()

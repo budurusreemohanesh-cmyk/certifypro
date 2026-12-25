@@ -14,6 +14,29 @@ from app.models import (
     ParticipantCard, Template, User,
 )
 from app.models.account import now
+from app.services.security import hash_password, new_token
+
+
+# Owner of the shared workspace while login is off. Nobody can sign in with this address.
+LOCAL_EMAIL = "owner@local.invalid"
+
+
+def ensure_open_workspace(db: Session, built_in: Iterable[str]) -> None:
+    """Makes the shared workspace used while login is off. Existing clubs are used as they are."""
+    if db.query(Club).filter(Club.expires_at.is_(None)).first():
+        return
+    user = User(name="Organiser", email=LOCAL_EMAIL, password_hash=hash_password(new_token()), is_admin=True)
+    db.add(user)
+    db.flush()
+    adopt_unowned_data(db, create_club(db, user, "My workspace"), built_in)
+    db.commit()
+
+
+def open_membership(db: Session) -> Optional[Membership]:
+    """The owner of the oldest club, who everyone acts as while login is off."""
+    return db.query(Membership).join(Club).join(User).filter(
+        Club.expires_at.is_(None), Membership.role == "owner"
+    ).order_by(User.is_admin.desc(), Club.created_at).first()
 
 
 def create_club(db: Session, user: User, name: str, expires_at: Optional[int] = None) -> Club:

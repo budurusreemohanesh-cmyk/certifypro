@@ -57,6 +57,7 @@ export interface BatchDetail extends BatchSummary {
   detected_columns: string[];
   sample_records: { row_index: number; data: Record<string, string> }[];
   uses_photos?: boolean;
+  present?: number; // checked in at the door, ID cards only
   email: { queued: number; sent: number; failed: number };
   email_column: string | null;
   missing_files: number;
@@ -101,7 +102,23 @@ export interface Me {
   club: { id: string; name: string; logo: string | null; is_demo: boolean };
   role: Role;
   clubs: { id: string; name: string }[];
+  login_required: boolean;
   email_ready: boolean;
+}
+
+export interface Overview {
+  totals: { cards: number; certificates: number; present: number; emailed: number; designs: number };
+  attention: { kind: Kind; id: string; event_name: string; reason: "draft" | "failed" | "missing_files"; count: number; created_at: string }[];
+  recent: BatchSummary[];
+  events: EventSummary[];
+}
+
+export interface Person {
+  kind: Kind;
+  batch_id: string;
+  id: string;
+  name: string;
+  event_name: string;
 }
 
 export interface ClubDetail {
@@ -290,6 +307,15 @@ export async function previewTemplate(
   });
   return { front: front_svg, back: back_svg };
 }
+
+/** Address of a small picture of a design. */
+export const thumbnailUrl = (kind: Kind, id: string) => `${BASE}${templatePath(kind, id)}/thumbnail`;
+
+// --- Overview ---
+
+export const getOverview = (): Promise<Overview> => json("GET", "/overview");
+export const searchPeople = (q: string): Promise<Person[]> => json("GET", "/overview/search", { params: { q } });
+export const addSampleEvent = (): Promise<{ id: string }> => json("POST", "/overview/sample");
 
 // --- Batches ---
 

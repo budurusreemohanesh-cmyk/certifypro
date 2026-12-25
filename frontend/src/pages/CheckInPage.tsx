@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Camera, CameraOff, Download } from "lucide-react";
 import { attendancePath, checkIn, downloadFile, getEvent, listEvents, undoCheckIn, type ScanResult } from "../api";
 import { useMe } from "../auth";
+import { Rosette } from "../components/Guilloche";
 import { Button, EmptyState, Loading, LoadError, Notice, PageHeader, TextField } from "../components/ui";
 import { formatNumber, useLoad } from "../util";
 
@@ -23,9 +24,9 @@ function Events() {
       ) : events.length === 0 ? (
         <EmptyState title="No events to check in yet">An event appears here once its ID cards have been created.</EmptyState>
       ) : (
-        <ul className="max-w-2xl divide-y divide-line border-y border-line">
+        <ul className="max-w-3xl divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
           {events.map((event) => (
-            <li key={event.id} className="relative flex items-center justify-between gap-4 py-4 hover:bg-panel">
+            <li key={event.id} className="relative flex items-center justify-between gap-4 px-5 py-5 hover:bg-panel">
               <Link to={`/check-in/${event.id}`} className="font-medium after:absolute after:inset-0">
                 {event.event_name}
               </Link>
@@ -97,7 +98,7 @@ function Door({ eventId }: { eventId: string }) {
         back={back}
         description={
           <span className="tabular-nums">
-            <span className="text-lg font-semibold text-ink">{formatNumber(event.present)}</span> of {formatNumber(event.expected)} people are here
+            <span className="font-display text-3xl font-bold text-ink">{formatNumber(event.present)}</span> of {formatNumber(event.expected)} people are here
           </span>
         }
         actions={
@@ -129,11 +130,11 @@ function Door({ eventId }: { eventId: string }) {
         </div>
 
         <section aria-label="Latest arrivals">
-          <h2 className="mb-2 font-medium">Latest arrivals</h2>
+          <h2 className="mb-3 font-display text-lg font-bold">Latest arrivals</h2>
           {event.latest.length === 0 ? (
             <p className="text-muted">Nobody has arrived yet.</p>
           ) : (
-            <ul className="divide-y divide-line border-y border-line">
+            <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white px-4">
               {event.latest.map((person) => (
                 <li key={person.card_id} className="flex items-center gap-3 py-2">
                   <div className="min-w-0 flex-1">
@@ -163,13 +164,13 @@ function Result({ result, onUndo }: { result: ScanResult; onUndo: (cardId: strin
     unknown: { tone: "bg-bad", title: "No card with this ID" },
   }[result.result];
   return (
-    <div className={`rounded-lg p-4 text-white ${looks.tone}`}>
+    <div className={`rounded-2xl p-5 text-white ${looks.tone}`}>
       <p className="font-medium">{looks.title}</p>
       {result.result === "unknown" ? (
         <p className="break-all text-lg font-semibold">{result.scanned}</p>
       ) : (
         <>
-          <p className="text-2xl font-semibold leading-tight">{result.name}</p>
+          <p className="font-display text-3xl font-bold leading-tight">{result.name}</p>
           <p>{[result.role, result.team_name].filter(Boolean).join(", ")}</p>
         </>
       )}
@@ -245,16 +246,17 @@ function Scanner({ onCode }: { onCode: (code: string) => void }) {
 
   return (
     <div className="space-y-3">
-      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-lg bg-ink text-white">
+      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-navy text-white">
+        {!on && <Rosette className="absolute size-[130%] text-gold/20" />}
         {on ? (
           <>
             <video ref={video} muted playsInline className="absolute inset-0 size-full object-cover" />
             <div className="pointer-events-none absolute inset-[18%] rounded-xl border-4 border-white/80" />
           </>
         ) : (
-          <div className="px-6 text-center">
-            <Camera className="mx-auto mb-3 size-8" aria-hidden />
-            <button type="button" className="min-h-11 rounded-md bg-white px-5 font-medium text-ink hover:bg-panel" onClick={() => {
+          <div className="relative px-6 text-center">
+            <Camera className="mx-auto mb-4 size-9 text-gold" aria-hidden />
+            <button type="button" className="min-h-12 rounded-lg bg-white px-5 font-medium text-ink hover:bg-panel" onClick={() => {
               setProblem("");
               setOn(true);
             }}>

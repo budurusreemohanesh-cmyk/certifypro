@@ -276,8 +276,8 @@ function Editor({ kind, templateId, initial }: { kind: Kind; templateId?: string
         </Notice>
       )}
 
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[11rem_minmax(0,1fr)_16rem]">
-        <section aria-label="Add" className="order-2 md:order-1 md:col-span-2 xl:order-none xl:col-span-1">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[13.5rem_minmax(0,1fr)_17rem]">
+        <section aria-label="Add" className="order-2 rounded-xl border border-line bg-white px-2 py-3 md:order-1 md:col-span-2 xl:order-none xl:col-span-1 xl:self-start">
           <h2 className="mb-1 px-2.5 text-xs font-medium text-muted">Add</h2>
           <div className="grid grid-cols-2 gap-0.5 md:flex md:flex-wrap xl:grid xl:grid-cols-1">
             <button type="button" className={addButton} onClick={() => addText("Your text")}>
@@ -317,11 +317,11 @@ function Editor({ kind, templateId, initial }: { kind: Kind; templateId?: string
           </div>
         </section>
 
-        <div className="order-1 flex items-start justify-center self-start rounded-lg bg-panel p-4 sm:p-6 md:order-2 xl:sticky xl:top-4 xl:order-none">
+        <div className="order-1 flex items-start justify-center self-start rounded-xl border border-line bg-line/50 p-4 sm:p-6 md:order-2 xl:sticky xl:top-4 xl:order-none">
           <Canvas design={design} side={side} kind={kind} selectedId={selectedId} onSelect={setSelectedId} onChange={(item) => changeItem(item)} />
         </div>
 
-        <aside className="order-3 space-y-6 xl:order-none">
+        <aside className="order-3 space-y-6 rounded-xl border border-line bg-white p-4 xl:order-none">
           <section aria-label="Settings">
             {selected ? (
               <>

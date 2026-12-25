@@ -69,7 +69,7 @@ export default function TemplatesPage() {
         <div className="space-y-10">
           {(["id-card", "certificate"] as Kind[]).map((kind) => (
             <section key={kind}>
-              <h2 className="mb-3 text-base font-semibold">{kind === "id-card" ? "ID cards" : "Certificates"}</h2>
+              <h2 className="mb-4 font-display text-lg font-bold">{kind === "id-card" ? "ID cards" : "Certificates"}</h2>
               <TemplateGrid kind={kind} templates={templates.filter((template) => template.kind === kind)} onChoose={setChosen} />
             </section>
           ))}

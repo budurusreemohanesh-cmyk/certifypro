@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search } from "lucide-react";
-import { KIND_LABEL, listBatches, type BatchSummary, type Kind } from "../api";
-import { buttonClass, EmptyState, inputClass, Loading, LoadError, PageHeader, StatusBadge } from "../components/ui";
+import { listBatches, type BatchSummary, type Kind } from "../api";
+import { buttonClass, DesignThumb, EmptyState, inputClass, LoadError, PageHeader, Panel, Skeleton, StatusBadge } from "../components/ui";
 import { formatDate, formatNumber, useLoad } from "../util";
 
 const FILTERS = [
@@ -46,12 +46,15 @@ export default function BatchesPage() {
       <PageHeader
         title="Batches"
         description="Each batch turns one spreadsheet of people into ID cards or certificates."
-        actions={batches?.length ? newBatch : undefined}
+        // Wide screens always have this button at the top
+        actions={batches?.length ? <div className="lg:hidden">{newBatch}</div> : undefined}
       />
       {error ? (
         <LoadError message={error} retry={reload} />
       ) : !batches && loading ? (
-        <Loading label="Loading batches" />
+        <Panel>
+          <Skeleton label="Loading batches" />
+        </Panel>
       ) : !batches?.length ? (
         <EmptyState title="Create your first batch" action={newBatch}>
           Pick a design, upload a spreadsheet of people, and get print-ready files for everyone.
@@ -66,7 +69,7 @@ export default function BatchesPage() {
                   type="button"
                   aria-pressed={filter === option.value}
                   onClick={() => setFilter(option.value)}
-                  className={`min-h-9 rounded-md px-3 font-medium ${filter === option.value ? "bg-accent-soft text-accent-strong" : "text-muted hover:bg-panel hover:text-ink"}`}
+                  className={`min-h-9 rounded-md px-3 font-medium ${filter === option.value ? "bg-navy text-white" : "text-muted hover:bg-white hover:text-ink"}`}
                 >
                   {option.label} <span className="font-normal tabular-nums">{matching.filter(option.match).length}</span>
                 </button>
@@ -95,43 +98,58 @@ export default function BatchesPage() {
           {shown.length === 0 ? (
             <EmptyState title="No batches match">Try another status, type or event name.</EmptyState>
           ) : (
-            <table className="w-full border-collapse text-left">
-              <thead className="border-b border-line text-xs text-muted">
-                <tr>
-                  <th className="py-2 pr-4 font-medium">Event</th>
-                  <th className="hidden py-2 pr-4 font-medium md:table-cell">Type</th>
-                  <th className="hidden py-2 pr-4 text-right font-medium sm:table-cell">Progress</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="hidden py-2 font-medium md:table-cell">Created</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {shown.map((batch) => (
-                  <tr key={batch.id} className="relative hover:bg-panel">
-                    <td className="py-3 pr-4">
-                      {/* The link covers the whole row */}
-                      <Link to={`/batches/${batch.kind}/${batch.id}`} className="font-medium after:absolute after:inset-0">
-                        {batch.event_name}
-                      </Link>
-                      <p className="text-xs text-muted">
-                        <span className="md:hidden">
-                          {KIND_LABEL[batch.kind].many}, {formatDate(batch.created_at)}
-                        </span>
-                        <span className="hidden md:inline">{batch.template_name}</span>
-                      </p>
-                    </td>
-                    <td className="hidden py-3 pr-4 whitespace-nowrap md:table-cell">{batch.kind === "id-card" ? "ID cards" : "Certificates"}</td>
-                    <td className="hidden whitespace-nowrap py-3 pr-4 text-right tabular-nums sm:table-cell">
-                      {formatNumber(batch.completed_rows)} of {formatNumber(batch.total_rows)}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <StatusBadge status={batch.status} />
-                    </td>
-                    <td className="hidden whitespace-nowrap py-3 text-muted md:table-cell">{formatDate(batch.created_at)}</td>
+            <Panel>
+              <table className="w-full border-collapse text-left">
+                <thead className="border-b border-line bg-panel/60 text-xs text-muted">
+                  <tr>
+                    <th className="px-4 py-3 font-medium sm:px-5">Event</th>
+                    <th className="hidden px-4 py-3 font-medium md:table-cell">Type</th>
+                    <th className="hidden w-56 px-4 py-3 font-medium sm:table-cell">Progress</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="hidden px-5 py-3 text-right font-medium lg:table-cell">Created</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {shown.map((batch) => (
+                    <tr key={batch.id} className="relative hover:bg-panel">
+                      <td className="px-4 py-3 sm:px-5">
+                        <div className="flex items-center gap-4">
+                          <DesignThumb kind={batch.kind} id={batch.template_id} className="h-14 w-11 rounded-md ring-1 ring-line max-sm:hidden" />
+                          <div className="min-w-0">
+                            {/* The link covers the whole row */}
+                            <Link to={`/batches/${batch.kind}/${batch.id}`} className="font-medium after:absolute after:inset-0">
+                              {batch.event_name}
+                            </Link>
+                            <p className="text-xs text-muted">
+                              <span className="md:hidden">
+                                {batch.kind === "id-card" ? "ID cards" : "Certificates"}, {formatDate(batch.created_at)}
+                              </span>
+                              <span className="hidden md:inline">{batch.template_name}</span>
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="hidden whitespace-nowrap px-4 py-3 md:table-cell">{batch.kind === "id-card" ? "ID cards" : "Certificates"}</td>
+                      <td className="hidden px-4 py-3 sm:table-cell">
+                        <div className="flex items-center gap-3 whitespace-nowrap tabular-nums">
+                          <span aria-hidden className="h-1.5 w-20 overflow-hidden rounded-full bg-line">
+                            <span
+                              className={`block h-full rounded-full ${batch.status === "failed" ? "bg-bad" : "bg-accent"}`}
+                              style={{ width: `${batch.total_rows ? (batch.completed_rows / batch.total_rows) * 100 : 0}%` }}
+                            />
+                          </span>
+                          {formatNumber(batch.completed_rows)} of {formatNumber(batch.total_rows)}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge status={batch.status} />
+                      </td>
+                      <td className="hidden whitespace-nowrap px-5 py-3 text-right text-muted lg:table-cell">{formatDate(batch.created_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Panel>
           )}
         </>
       )}

@@ -7,6 +7,7 @@ import { buttonClass, EmptyState, Loading, PageHeader } from "./components/ui";
 import { ForgotPage, InvitePage, ResetPage, SignInPage, SignUpPage } from "./pages/AccountPages";
 import BatchPage from "./pages/BatchPage";
 import BatchesPage from "./pages/BatchesPage";
+import OverviewPage from "./pages/OverviewPage";
 import LandingPage from "./pages/LandingPage";
 import NewBatchPage from "./pages/NewBatchPage";
 import NewTemplatePage from "./pages/NewTemplatePage";
@@ -68,6 +69,7 @@ function App() {
             <Route path="/check-in/:eventId" element={later(<CheckInPage />)} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route element={<Only role="organiser" />}>
+              <Route path="/overview" element={<OverviewPage />} />
               <Route path="/batches" element={<BatchesPage />} />
               <Route path="/batches/new" element={<NewBatchPage />} />
               <Route path="/batches/:kind/:batchId" element={<BatchPage />} />

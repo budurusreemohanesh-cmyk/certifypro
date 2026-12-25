@@ -59,7 +59,7 @@ export default function PhotosStep({ batchId, onDone, onBack }: { batchId: strin
       <p className="text-muted">
         Name each photo after the person's ID or full name, such as <span className="font-medium text-ink">REG-0001.jpg</span>. Then choose them all at once.
       </p>
-      <label className="flex flex-col items-center gap-1 rounded-md border border-dashed border-field px-4 py-8 text-center hover:border-accent hover:bg-panel focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
+      <label className="flex flex-col items-center gap-1 rounded-md border border-dashed border-field bg-white px-4 py-8 text-center hover:border-accent hover:bg-panel focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
         <span className="font-medium text-accent">{progress ? `Uploading ${progress.done} of ${progress.total}` : "Choose photos"}</span>
         <span className="text-xs text-muted">JPG or PNG, as many as you like</span>
         <input

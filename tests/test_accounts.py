@@ -168,6 +168,7 @@ def test_nothing_secret_is_stored(client: TestClient, db_session) -> None:
 
 def test_first_account_takes_over_earlier_data_and_later_ones_do_not(db_session, tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(settings, "STORAGE_ROOT", str(tmp_path))
+    monkeypatch.setattr(settings, "LOGIN_REQUIRED", True)
     with TestClient(app) as first:
         db_session.add(Template(name="Old", svg_content=CERT_SVG, field_schema=[]))
         db_session.commit()
@@ -181,6 +182,7 @@ def test_first_account_takes_over_earlier_data_and_later_ones_do_not(db_session,
 
 def test_links_start_at_the_address_the_first_person_used(db_session, tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(settings, "STORAGE_ROOT", str(tmp_path))
+    monkeypatch.setattr(settings, "LOGIN_REQUIRED", True)
     with TestClient(app, headers={"Origin": "http://localhost:8010"}) as first:
         sign_up(first)
         assert first.get("/settings").json()["public_app_url"] == "http://localhost:8010"

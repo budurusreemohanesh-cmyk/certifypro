@@ -5,7 +5,7 @@ import uuid
 import logging
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -16,6 +16,7 @@ from app.models.template import Template
 from app.routers.batches import draw
 from app.routers.id_cards import read_design
 from app.services import svg_engine
+from app.services.files import send_thumbnail
 
 logger = logging.getLogger("certifypro.routers.templates")
 
@@ -204,6 +205,18 @@ def delete_template(
         raise HTTPException(status_code=409, detail="A batch uses this design. Delete the batch first.")
     db.delete(template)
     db.commit()
+
+
+@router.get("/{template_id}/thumbnail")
+def certificate_thumbnail(
+    template_id: uuid.UUID, context: Context = Depends(organiser), db: Session = Depends(get_db)
+) -> FileResponse:
+    """A small picture of a certificate design."""
+    template = db.query(Template).filter_by(id=template_id, club_id=context.club_id).first()
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    labels = {field["key"]: field.get("label", field["key"]) for field in template.field_schema}
+    return send_thumbnail(template.id, template.updated_at, lambda: draw(template, labels))
 
 
 @router.post("/{template_id}/preview")

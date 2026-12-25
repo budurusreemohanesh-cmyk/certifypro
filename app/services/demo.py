@@ -23,16 +23,11 @@ Farid Khan,Organisers,{0}-06,Volunteer,Hill Valley University
 """
 
 
-def create(db: Session, expires_at: int) -> Tuple[User, Club, uuid.UUID]:
-    """Makes the demo person, club and one batch that is ready to generate."""
+def add_sample_event(db: Session, club: Club) -> uuid.UUID:
+    """Adds one event with made-up people that is ready to generate."""
     from app.routers.id_cards import STARTER_TEMPLATE_NAME, id_card_dir
 
     code = uuid.uuid4().hex[:6].upper()
-    # Nobody can sign in to this account later: its password is thrown away
-    user = User(name="Demo visitor", email=f"demo-{uuid.uuid4().hex}@example.invalid", password_hash=hash_password(new_token()))
-    db.add(user)
-    db.flush()
-    club = clubs.create_club(db, user, "Demo Robotics Club", expires_at)
     template = db.query(IdCardTemplate).filter(
         IdCardTemplate.club_id.is_(None), IdCardTemplate.name == STARTER_TEMPLATE_NAME
     ).one()
@@ -47,7 +42,17 @@ def create(db: Session, expires_at: int) -> Tuple[User, Club, uuid.UUID]:
     db.commit()
     with open(os.path.join(id_card_dir("data"), f"{batch.id}.csv"), "w", encoding="utf-8") as file:
         file.write(PEOPLE.format(f"DEMO-{code}"))
-    return user, club, batch.id
+    return batch.id
+
+
+def create(db: Session, expires_at: int) -> Tuple[User, Club, uuid.UUID]:
+    """Makes the demo person, club and one batch that is ready to generate."""
+    # Nobody can sign in to this account later: its password is thrown away
+    user = User(name="Demo visitor", email=f"demo-{uuid.uuid4().hex}@example.invalid", password_hash=hash_password(new_token()))
+    db.add(user)
+    db.flush()
+    club = clubs.create_club(db, user, "Demo Robotics Club", expires_at)
+    return user, club, add_sample_event(db, club)
 
 
 def generate(batch_id: uuid.UUID) -> None:

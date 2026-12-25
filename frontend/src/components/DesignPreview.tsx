@@ -22,7 +22,7 @@ export default function DesignPreview({ preview, name }: { preview: Preview; nam
           ))}
         </div>
       )}
-      <div className="flex justify-center rounded-lg bg-panel p-5">
+      <div className="flex justify-center rounded-xl border border-line bg-white p-6">
         <SvgImage
           svg={(side === "back" && preview.back) || preview.front}
           alt={`${side === "back" ? "Back" : "Front"} of ${name}`}

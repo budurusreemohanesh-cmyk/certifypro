@@ -2,26 +2,28 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { acceptInvite, forgotPassword, getOptions, readInvite, resetPassword, signIn, signUp, type Role } from "../api";
 import { useAuth } from "../auth";
+import { Rosette } from "../components/Guilloche";
 import { Wordmark } from "../components/Shell";
 import { Button, buttonClass, Loading, Notice, TextField } from "../components/ui";
 import { useLoad } from "../util";
 
 /** Only paths on this site, so a crafted link can't send someone elsewhere after signing in. */
-const safeNext = (next: string | null) => (next && /^\/(?![/\\])/.test(next) && !/[\\\t\r\n]/.test(next) ? next : "/batches");
+const safeNext = (next: string | null) => (next && /^\/(?![/\\])/.test(next) && !/[\\\t\r\n]/.test(next) ? next : "/overview");
 
 function Frame({ title, intro, children, footer }: { title: string; intro?: ReactNode; children: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col items-center bg-panel px-4 py-10 sm:py-16">
+    <div className="relative flex min-h-dvh flex-col items-center overflow-hidden bg-navy px-4 py-10 sm:py-16">
       <title>{`${title} | CertifyPro`}</title>
-      <Link to="/" className="mb-6">
-        <Wordmark />
+      <Rosette className="absolute -bottom-72 -right-40 size-[46rem] text-gold/15" />
+      <Link to="/" className="relative mb-7 rounded-lg focus-visible:outline-gold">
+        <Wordmark light />
       </Link>
-      <main className="w-full max-w-md rounded-xl border border-line bg-white p-6 sm:p-8">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+      <main className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-9">
+        <h1 className="font-display text-2xl font-bold">{title}</h1>
         {intro && <div className="mt-1 text-muted">{intro}</div>}
         <div className="mt-6">{children}</div>
       </main>
-      {footer && <p className="mt-5 text-muted">{footer}</p>}
+      {footer && <p className="relative mt-6 text-navy-text [&_a]:text-white">{footer}</p>}
     </div>
   );
 }
@@ -97,7 +99,7 @@ export function SignUpPage() {
     await signUp({ name, club_name, email, password });
     await refresh();
   });
-  if (me) return <Navigate to="/batches" replace />;
+  if (me) return <Navigate to="/overview" replace />;
   return (
     <Frame
       title="Create your club"
@@ -193,7 +195,7 @@ export function InvitePage() {
   const { busy, problem, onSubmit } = useSubmit(async ({ name, email, password }) => {
     await acceptInvite(token, me ? {} : { name: name || undefined, email, password });
     await refresh();
-    navigate(invite?.role === "volunteer" ? "/check-in" : "/batches", { replace: true });
+    navigate(invite?.role === "volunteer" ? "/check-in" : "/overview", { replace: true });
   });
 
   if (error) {

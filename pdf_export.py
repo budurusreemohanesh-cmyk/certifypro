@@ -12,6 +12,7 @@ import io
 import os
 import re
 import sys
+import threading
 import xml.etree.ElementTree as ET
 from functools import lru_cache
 from typing import List, Optional, Tuple
@@ -185,3 +186,15 @@ def svg_to_png(
     page = _artwork(artwork, pixels).convert("RGBA") if artwork else Image.new("RGBA", drawing.size, "white")
     page.alpha_composite(drawing)
     page.convert("RGB").save(output_path, dpi=(dpi, dpi), compress_level=4)
+
+
+def thumbnail(svg: str, output_path: str, pixels: int = 640) -> None:
+    """Writes a small picture of a design for lists."""
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    drawing = Image.open(io.BytesIO(_draw(svg, pixels))).convert("RGBA")
+    page = Image.new("RGBA", drawing.size, "white")
+    page.alpha_composite(drawing)
+    # Written under another name first, so nobody is ever sent half a picture
+    unfinished = f"{output_path}.{os.getpid()}.{threading.get_ident()}"
+    page.convert("RGB").save(unfinished, "JPEG", quality=86)
+    os.replace(unfinished, output_path)

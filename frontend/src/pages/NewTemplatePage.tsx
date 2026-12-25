@@ -134,7 +134,7 @@ export default function NewTemplatePage() {
             <button
               key={layout}
               type="button"
-              className="group flex w-40 flex-col items-center gap-3 rounded-lg border border-line p-4 font-medium hover:border-accent"
+              className="group flex w-40 flex-col items-center gap-3 rounded-xl border border-line bg-white p-5 font-medium hover:border-accent"
               onClick={() => navigate(`/templates/design?kind=${kind}&layout=${layout}`)}
             >
               <span className="grid h-24 place-items-center">

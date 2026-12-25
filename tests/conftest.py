@@ -79,6 +79,7 @@ def fixture_client(db_session: Session, tmp_path: Path, monkeypatch: pytest.Monk
         finally:
             db.close()
 
+    monkeypatch.setattr(settings, "LOGIN_REQUIRED", True)
     # Small drawings keep the tests quick. test_pdf_export.py checks real sizes.
     monkeypatch.setattr(pdf_export, "ARTWORK_DPI", 40)
     monkeypatch.setattr(pdf_export, "DETAIL_DPI", 40)
